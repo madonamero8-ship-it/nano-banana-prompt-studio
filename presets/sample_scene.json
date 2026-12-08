@@ -1,0 +1,67 @@
+{
+  "project_title": "Learn AI Academy — Spatial Product Keynote",
+  "aspect_ratio": "16:9",
+  "camera_lens": "35mm prime f/2.0, cinematic micro-contrast, zero barrel distortion",
+  "background": "Minimalist glass AI command lab overlooking Cairo twilight skyline with subtle warm architectural bokeh",
+  "subject": "AI Solutions Lead holding a glowing translucent neural cube over a matte obsidian conference table",
+  "alpha_cutout_mode": true,
+  "lighting": {
+    "key_direction": "top-left 45-degree diffused softbox",
+    "color_temp_kelvin": 5400,
+    "rim_light": "crisp cyan edge rim separating dark blazer from twilight window",
+    "shadow_softness": "soft architectural studio shadow",
+    "locked": true
+  },
+  "character_lock": {
+    "enabled": true,
+    "identity_description": "Egyptian AI lead engineer, tailored navy smart-casual blazer, confident focused expression",
+    "wardrobe_lock": "Maintain identical navy blazer, white open collar, and silver watch across all turns",
+    "seed_salt": "tantajobs-studio-2026"
+  },
+  "editorial": {
+    "enabled": true,
+    "preset": "cairo_tech_magazine",
+    "headline_ar": "ثورة التحرير المكاني بالذكاء الاصطناعي",
+    "headline_en": "NANO BANANA 3 SPATIAL STUDIO",
+    "subline_ar": "فصل الطبقات وتفريغ RGBA بدقة احترافية",
+    "render_text_in_model": false
+  },
+  "editable_objects": [
+    {
+      "object_id": "holo_cube",
+      "label": "Holographic Neural Cube",
+      "layer": "foreground",
+      "action": "relight",
+      "instruction": "Enhance internal volumetric cyan-amber glass caustics and cast soft cyan reflection onto table surface",
+      "bbox": { "x1": 0.34, "y1": 0.42, "x2": 0.56, "y2": 0.78 },
+      "preserve_neighbors": true,
+      "alpha_extract": true
+    },
+    {
+      "object_id": "skyline_window",
+      "label": "Cairo Twilight Skyline Window",
+      "layer": "background",
+      "action": "recolor",
+      "instruction": "Shift sunset horizon subtly toward deep sapphire indigo with delicate golden city lights",
+      "bbox": { "x1": 0.02, "y1": 0.04, "x2": 0.50, "y2": 0.48 },
+      "preserve_neighbors": true,
+      "alpha_extract": false
+    },
+    {
+      "object_id": "table_laptop",
+      "label": "Matte Carbon Workstation",
+      "layer": "midground",
+      "action": "replace",
+      "instruction": "Replace generic prop with sleek dark anodized aluminum AI laptop displaying subtle telemetry waveforms",
+      "bbox": { "x1": 0.08, "y1": 0.62, "x2": 0.30, "y2": 0.90 },
+      "preserve_neighbors": true,
+      "alpha_extract": false
+    }
+  ],
+  "negative_constraints": [
+    "no watermarks or stock logos",
+    "no mutated fingers or asymmetrical glasses",
+    "no white halo around alpha cutout edges",
+    "no illumination shift outside active spatial bbox"
+  ]
+}

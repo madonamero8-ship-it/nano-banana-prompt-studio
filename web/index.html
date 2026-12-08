@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nano Banana Prompt Studio — Spatial Multi-Turn Scene Compiler</title>
+  <style>
+    :root {
+      --bg: #080a12;
+      --panel: #111626;
+      --panel-alt: #161d33;
+      --border: #253356;
+      --banana: #facc15;
+      --cyan: #22d3ee;
+      --pink: #f472b6;
+      --emerald: #34d399;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Cairo", sans-serif;
+      background: radial-gradient(circle at top left, #1c1938 0%, var(--bg) 56%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    header {
+      max-width: 1420px;
+      margin: 0 auto 14px;
+      background: rgba(17, 22, 38, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.24rem; color: var(--banana); }
+    .brand p { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, select, input, textarea {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      font-family: inherit;
+    }
+    button { cursor: pointer; font-weight: 600; transition: all 0.16s ease; }
+    button:hover { border-color: var(--banana); color: var(--banana); }
+    button.primary { background: linear-gradient(135deg, #eab308, #f97316); color: #090d16; border: none; }
+    button.primary:hover { filter: brightness(1.08); color: #090d16; }
+
+    .workspace {
+      max-width: 1420px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(350px, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 1060px) { .workspace { grid-template-columns: 1fr; } }
+
+    .card {
+      background: rgba(17, 22, 38, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--banana);
+    }
+    canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid #2b3a60;
+      background: #090e1c;
+      display: block;
+      cursor: crosshair;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+    textarea { resize: vertical; min-height: 52px; }
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.8rem;
+    }
+    .toggles label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+    .obj-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    .obj-item {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+    }
+    .obj-item.active { border-color: var(--cyan); background: rgba(34, 211, 238, 0.12); }
+    .badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(250, 204, 21, 0.16);
+      color: var(--banana);
+    }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tab { padding: 6px 10px; font-size: 0.75rem; border-radius: 7px; }
+    .tab.active { background: var(--cyan); color: #08101c; border-color: var(--cyan); }
+    pre {
+      background: #070b14;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      line-height: 1.5;
+      color: #bae6fd;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 410px;
+      overflow-y: auto;
+    }
+    footer {
+      max-width: 1420px;
+      margin: 14px auto 0;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--banana); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1 id="hTitle">Nano Banana Prompt Studio — Spatial Multi-Turn Compiler</h1>
+      <p id="hSub">Object-Level Bounding-Box Editing · Layer Decomposition · Native Alpha RGBA Cutouts · Bilingual AR/EN Presets</p>
+    </div>
+    <div class="actions">
+      <button id="copyOutputBtn" class="primary">Copy Compiled Prompt</button>
+      <button id="downloadJsonBtn">Export Scene JSON</button>
+      <button id="clearBoxesBtn">Reset Demo Regions</button>
+      <button id="langBtn">العربية</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="card">
+      <div class="card-head">
+        <span id="canvasTitle">Spatial Bounding-Box Canvas (Drag anywhere to add an editable region)</span>
+        <span id="fpBadge" style="color: var(--cyan); font-family: monospace;">ID: READY</span>
+      </div>
+      <canvas id="stageCanvas" width="800" height="450"></canvas>
+
+      <div class="form-grid">
+        <div class="field">
+          <label id="lblBg">Background Layer</label>
+          <textarea id="inBackground">Minimalist glass AI command lab overlooking Cairo twilight skyline with subtle warm bokeh</textarea>
+        </div>
+        <div class="field">
+          <label id="lblSubj">Hero Subject & Character Lock</label>
+          <textarea id="inSubject">AI Solutions Lead holding a glowing translucent neural cube over a matte obsidian desk</textarea>
+        </div>
+        <div class="field">
+          <label id="lblNewAction">Next Drawn Box Action / Layer</label>
+          <div style="display:flex; gap:6px;">
+            <select id="selAction" style="flex:1">
+              <option value="relight">relight</option>
+              <option value="replace">replace</option>
+              <option value="recolor">recolor</option>
+              <option value="extract_rgba">extract_rgba</option>
+              <option value="reposition">reposition</option>
+              <option value="remove">remove</option>
+            </select>
+            <select id="selLayer" style="flex:1">
+              <option value="foreground">foreground</option>
+              <option value="subject">subject</option>
+              <option value="midground">midground</option>
+              <option value="background">background</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label id="lblPreset">Editorial Overlay Preset (AR / EN)</label>
+          <select id="selPreset">
+            <option value="cairo_tech_magazine">Cairo Tech Magazine (RTL Arabic + EN)</option>
+            <option value="executive_keynote_card">Executive Keynote Slide 16:9 (LTR)</option>
+            <option value="ecommerce_rgba_packshot">Native RGBA E-Commerce Packshot</option>
+            <option value="cinematic_arabic_poster">Cinematic Arabic Poster</option>
+          </select>
+        </div>
+        <div class="field">
+          <label id="lblLight">Lighting Lock (Key + Kelvin)</label>
+          <input id="inLighting" value="top-left 45-degree softbox · 5400K · cyan rim separation" />
+        </div>
+        <div class="field">
+          <label id="lblArHead">Arabic Editorial Headline</label>
+          <input id="inHeadlineAr" value="ثورة التحرير المكاني بالذكاء الاصطناعي" />
+        </div>
+      </div>
+
+      <div class="toggles">
+        <label><input type="checkbox" id="chkLighting" checked /> <span id="tLight">Lock Global Lighting</span></label>
+        <label><input type="checkbox" id="chkChar" checked /> <span id="tChar">Multi-Turn Character Lock</span></label>
+        <label><input type="checkbox" id="chkAlpha" checked /> <span id="tAlpha">Native Alpha RGBA Cutout Pass</span></label>
+        <label><input type="checkbox" id="chkSafeZone" checked /> <span id="tSafe">Show Editorial Safe Zone</span></label>
+      </div>
+
+      <div class="obj-list" id="objectsList"></div>
+    </section>
+
+    <aside class="card">
+      <div class="card-head">
+        <span id="outHeading">Compiled Nano Banana Multi-Turn Output</span>
+        <span id="turnCountBadge" style="color: var(--emerald);">4 Turns</span>
+      </div>
+      <div class="tabs" id="outputTabs">
+        <button class="tab active" data-tab="turns">All Turns</button>
+        <button class="tab" data-tab="spatial">Spatial BBox [0..1000]</button>
+        <button class="tab" data-tab="alpha">RGBA Matte</button>
+        <button class="tab" data-tab="sdk">Gemini SDK JSON</button>
+      </div>
+      <pre id="compiledOutput"></pre>
+    </aside>
+  </main>
+
+  <footer>
+    Created by <strong>Eng. Ibrahim Elghazaly (م. إبراهيم الغزالي)</strong> — AI Solutions Lead @ ELARABY Group | Founder @ Learn AI Academy ·
+    <a href="https://tantajobs.com" target="_blank" rel="noopener">tantajobs.com</a> ·
+    <a href="https://tantajobs.com/projects" target="_blank" rel="noopener">Projects</a> ·
+    WhatsApp: +20 109 803 0332
+  </footer>
+
+  <script>
+    const PRESETS = {
+      cairo_tech_magazine: { safe: [0.05, 0.56, 0.44, 0.95], dir: "rtl", en: "NANO BANANA 3 SPATIAL STUDIO" },
+      executive_keynote_card: { safe: [0.10, 0.05, 0.85, 0.42], dir: "ltr", en: "ENTERPRISE AI ARCHITECTURE" },
+      ecommerce_rgba_packshot: { safe: [0.04, 0.04, 0.22, 0.96], dir: "rtl", en: "2026 RGBA EDITION" },
+      cinematic_arabic_poster: { safe: [0.72, 0.08, 0.95, 0.92], dir: "rtl", en: "FUTURE OF SMART INDUSTRY" }
+    };
+
+    const ACTION_COLORS = {
+      relight: "#facc15",
+      replace: "#22d3ee",
+      recolor: "#a78bfa",
+      extract_rgba: "#34d399",
+      reposition: "#f97316",
+      remove: "#fb7185"
+    };
+
+    const DEFAULT_OBJECTS = [
+      { id: "holo_cube", label: "Holographic Neural Cube", layer: "foreground", action: "relight", instruction: "Boost volumetric cyan glass caustics on desk surface", x1: 0.34, y1: 0.42, x2: 0.56, y2: 0.78, alpha_extract: true },
+      { id: "skyline_window", label: "Cairo Twilight Window", layer: "background", action: "recolor", instruction: "Deep sapphire twilight glow with warm city bokeh", x1: 0.03, y1: 0.05, x2: 0.48, y2: 0.46, alpha_extract: false },
+      { id: "table_laptop", label: "Matte Carbon Workstation", layer: "midground", action: "replace", instruction: "Anodized obsidian AI laptop with subtle waveform screen", x1: 0.08, y1: 0.62, x2: 0.29, y2: 0.90, alpha_extract: false }
+    ];
+
+    let objects = JSON.parse(JSON.stringify(DEFAULT_OBJECTS));
+    let selectedObjId = objects[0].id;
+    let activeTab = "turns";
+    let lang = "en";
+    let dragStart = null;
+    let dragCurrent = null;
+
+    const canvas = document.getElementById("stageCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function toBbox1000(o) {
+      return [
+        Math.round(o.y1 * 1000),
+        Math.round(o.x1 * 1000),
+        Math.round(o.y2 * 1000),
+        Math.round(o.x2 * 1000)
+      ];
+    }
+
+    function computeFingerprint(seedText) {
+      let h = 2166136261;
+      for (let i = 0; i < seedText.length; i++) {
+        h ^= seedText.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return ("NB3-" + (h >>> 0).toString(16).toUpperCase().padStart(8, "0"));
+    }
+
+    function buildScenePayload() {
+      const presetKey = document.getElementById("selPreset").value;
+      const preset = PRESETS[presetKey];
+      const bg = document.getElementById("inBackground").value.trim();
+      const subj = document.getElementById("inSubject").value.trim();
+      const lightStr = document.getElementById("inLighting").value.trim();
+      const headlineAr = document.getElementById("inHeadlineAr").value.trim();
+      const lockLight = document.getElementById("chkLighting").checked;
+      const lockChar = document.getElementById("chkChar").checked;
+      const alphaMode = document.getElementById("chkAlpha").checked;
+
+      const fp = computeFingerprint(subj + "|" + lightStr);
+      document.getElementById("fpBadge").textContent = `LOCK: ${fp}`;
+
+      const turn1 = `[TURN 1 — BASE MASTER | 16:9] SUBJECT: ${subj}. BACKGROUND: ${bg}. ` +
+        (lockLight ? `LIGHTING LOCK [ACTIVE]: ${lightStr}. ` : "Adaptive illumination. ") +
+        (lockChar ? `CHARACTER CONSISTENCY [ID:${fp}]: Maintain identical facial geometry & wardrobe across every turn.` : "");
+
+      const spatialTurns = objects.map((o, i) => {
+        const b = toBbox1000(o);
+        return {
+          turn: i + 2,
+          object_id: o.id,
+          layer: o.layer,
+          action: o.action,
+          bbox_1000: b,
+          prompt: `[TURN 2.${i + 1} — SPATIAL ${o.action.toUpperCase()} | LAYER:${o.layer.toUpperCase()} | BBOX_1000:[${b.join(",")}] ] Target '${o.label}'. Directive: ${o.instruction}. Keep pixels outside bbox unchanged. Preserve [ID:${fp}].`
+        };
+      });
+
+      const turnAlpha = alphaMode
+        ? `[TURN 3 — NATIVE ALPHA RGBA CUTOUT | ID:${fp}] Emit clean transparent PNG RGBA matte (alpha=0 backdrop) with sub-pixel hair & translucent glass edges, zero white fringe halo, isolated contact shadow.`
+        : null;
+
+      const sz = preset.safe.map((v) => Math.round(v * 1000));
+      const turnEditorial = `[TURN 4 — EDITORIAL SAFE-ZONE | PRESET:${presetKey} | ${preset.dir.toUpperCase()}] Reserve clean negative space inside [${sz.join(",")}] for bilingual overlay: AR='${headlineAr}' | EN='${preset.en}'. Do not bake blurry raster text.`;
+
+      const multiTurn = [{ role: "user", turn: 1, text: turn1 }];
+      spatialTurns.forEach((s) => multiTurn.push({ role: "user", turn: multiTurn.length + 1, object_id: s.object_id, bbox_1000: s.bbox_1000, text: s.prompt }));
+      if (turnAlpha) multiTurn.push({ role: "user", turn: multiTurn.length + 1, mode: "rgba_cutout", text: turnAlpha });
+      multiTurn.push({ role: "user", turn: multiTurn.length + 1, mode: "editorial", text: turnEditorial });
+
+      return {
+        project_title: "Nano Banana 3 Spatial Scene",
+        aspect_ratio: "16:9",
+        scene_fingerprint: fp,
+        background: bg,
+        subject: subj,
+        alpha_cutout_mode: alphaMode,
+        lighting: { key_direction: lightStr, color_temp_kelvin: 5400, locked: lockLight },
+        character_lock: { enabled: lockChar, identity_description: subj },
+        editorial: { enabled: true, preset: presetKey, headline_ar: headlineAr, headline_en: preset.en },
+        editable_objects: objects.map((o) => ({
+          object_id: o.id, label: o.label, layer: o.layer, action: o.action, instruction: o.instruction,
+          bbox: { x1: Number(o.x1.toFixed(3)), y1: Number(o.y1.toFixed(3)), x2: Number(o.x2.toFixed(3)), y2: Number(o.y2.toFixed(3)) },
+          alpha_extract: Boolean(o.alpha_extract)
+        })),
+        compiled: { turn1, spatialTurns, turnAlpha, turnEditorial, multiTurn }
+      };
+    }
+
+    function renderOutput() {
+      const bundle = buildScenePayload();
+      const c = bundle.compiled;
+      document.getElementById("turnCountBadge").textContent = `${c.multiTurn.length} Turns`;
+      const pre = document.getElementById("compiledOutput");
+      if (activeTab === "turns") {
+        pre.textContent = c.multiTurn.map((m) => `--- TURN ${m.turn} ---\n${m.text}`).join("\n\n");
+      } else if (activeTab === "spatial") {
+        pre.textContent = JSON.stringify(c.spatialTurns, null, 2);
+      } else if (activeTab === "alpha") {
+        pre.textContent = c.turnAlpha || "Alpha RGBA Cutout Mode is currently disabled. Toggle 'Native Alpha RGBA Cutout Pass' to enable.";
+      } else {
+        pre.textContent = JSON.stringify({
+          model: "gemini-2.5-flash-image-preview",
+          scene_fingerprint: bundle.scene_fingerprint,
+          contents: c.multiTurn
+        }, null, 2);
+      }
+      renderObjectsList();
+      drawCanvas();
+    }
+
+    function renderObjectsList() {
+      const list = document.getElementById("objectsList");
+      list.innerHTML = objects.map((o) => `
+        <div class="obj-item ${o.id === selectedObjId ? "active" : ""}" data-oid="${o.id}">
+          <div>
+            <strong style="color:${ACTION_COLORS[o.action] || "#22d3ee"}">${o.label}</strong>
+            <span class="badge">${o.layer} · ${o.action}</span>
+            <div style="color:#94a3b8;font-family:monospace;font-size:0.7rem;margin-top:2px;">bbox_1000: [${toBbox1000(o).join(", ")}]</div>
+          </div>
+          <button data-del="${o.id}" style="padding:4px 8px;color:#fb7185;">×</button>
+        </div>
+      `).join("");
+
+      list.querySelectorAll(".obj-item").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          if (e.target.dataset.del) {
+            objects = objects.filter((o) => o.id !== e.target.dataset.del);
+            selectedObjId = objects[0] ? objects[0].id : null;
+            renderOutput();
+            return;
+          }
+          selectedObjId = el.dataset.oid;
+          renderOutput();
+        });
+      });
+    }
+
+    function drawCanvas() {
+      const w = canvas.width, h = canvas.height;
+      const alphaMode = document.getElementById("chkAlpha").checked;
+
+      // Background: Alpha RGBA checkerboard when cutout mode active, else twilight studio gradient
+      if (alphaMode) {
+        const sq = 20;
+        for (let y = 0; y < h; y += sq) {
+          for (let x = 0; x < w; x += sq) {
+            ctx.fillStyle = ((x / sq + y / sq) % 2 === 0) ? "#111827" : "#182235";
+            ctx.fillRect(x, y, sq, sq);
+          }
+        }
+      } else {
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, "#101b36");
+        g.addColorStop(1, "#080c18");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // Rule-of-thirds composition guide
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 2; i++) {
+        ctx.beginPath(); ctx.moveTo((w * i) / 3, 0); ctx.lineTo((w * i) / 3, h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, (h * i) / 3); ctx.lineTo(w, (h * i) / 3); ctx.stroke();
+      }
+
+      // Editorial safe zone preview
+      if (document.getElementById("chkSafeZone").checked) {
+        const preset = PRESETS[document.getElementById("selPreset").value];
+        const [sy1, sx1, sy2, sx2] = preset.safe;
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.fillStyle = "rgba(250, 204, 21, 0.08)";
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.7)";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(sx1 * w, sy1 * h, (sx2 - sx1) * w, (sy2 - sy1) * h);
+        ctx.strokeRect(sx1 * w, sy1 * h, (sx2 - sx1) * w, (sy2 - sy1) * h);
+        ctx.fillStyle = "#fde047";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText("EDITORIAL SAFE ZONE (" + preset.dir.toUpperCase() + ")", sx1 * w + 8, sy1 * h + 18);
+        ctx.restore();
+      }
+
+      // Draw spatial editable bounding boxes
+      for (const o of objects) {
+        const x = o.x1 * w, y = o.y1 * h, bw = (o.x2 - o.x1) * w, bh = (o.y2 - o.y1) * h;
+        const col = ACTION_COLORS[o.action] || "#22d3ee";
+        ctx.fillStyle = col + (o.id === selectedObjId ? "30" : "18");
+        ctx.fillRect(x, y, bw, bh);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = o.id === selectedObjId ? 2.5 : 1.5;
+        ctx.strokeRect(x, y, bw, bh);
+
+        const tag = `${o.id} [${o.layer}/${o.action}]`;
+        ctx.font = "bold 11px ui-monospace, monospace";
+        const tw = ctx.measureText(tag).width + 10;
+        ctx.fillStyle = col;
+        ctx.fillRect(x, Math.max(0, y - 18), tw, 18);
+        ctx.fillStyle = "#080d18";
+        ctx.fillText(tag, x + 5, Math.max(13, y - 5));
+      }
+
+      // Active drag rectangle
+      if (dragStart && dragCurrent) {
+        const rx = Math.min(dragStart.x, dragCurrent.x);
+        const ry = Math.min(dragStart.y, dragCurrent.y);
+        const rw = Math.abs(dragCurrent.x - dragStart.x);
+        const rh = Math.abs(dragCurrent.y - dragStart.y);
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.strokeRect(rx, ry, rw, rh);
+        ctx.setLineDash([]);
+      }
+    }
+
+    function canvasPt(evt) {
+      const r = canvas.getBoundingClientRect();
+      return {
+        x: Math.max(0, Math.min(canvas.width, (evt.clientX - r.left) * (canvas.width / r.width))),
+        y: Math.max(0, Math.min(canvas.height, (evt.clientY - r.top) * (canvas.height / r.height)))
+      };
+    }
+
+    canvas.addEventListener("pointerdown", (e) => { dragStart = canvasPt(e); dragCurrent = dragStart; });
+    window.addEventListener("pointermove", (e) => { if (dragStart) { dragCurrent = canvasPt(e); drawCanvas(); } });
+    window.addEventListener("pointerup", () => {
+      if (!dragStart || !dragCurrent) return;
+      const x1 = Math.min(dragStart.x, dragCurrent.x) / canvas.width;
+      const y1 = Math.min(dragStart.y, dragCurrent.y) / canvas.height;
+      const x2 = Math.max(dragStart.x, dragCurrent.x) / canvas.width;
+      const y2 = Math.max(dragStart.y, dragCurrent.y) / canvas.height;
+      if (x2 - x1 > 0.04 && y2 - y1 > 0.04) {
+        const idx = objects.length + 1;
+        const action = document.getElementById("selAction").value;
+        const layer = document.getElementById("selLayer").value;
+        const newObj = {
+          id: `region_${idx}`,
+          label: `Custom Region #${idx}`,
+          layer,
+          action,
+          instruction: `Apply ${action} edit on ${layer} region with photometric consistency`,
+          x1, y1, x2, y2,
+          alpha_extract: action === "extract_rgba"
+        };
+        objects.push(newObj);
+        selectedObjId = newObj.id;
+      }
+      dragStart = null;
+      dragCurrent = null;
+      renderOutput();
+    });
+
+    document.querySelectorAll("#outputTabs .tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#outputTabs .tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTab = btn.dataset.tab;
+        renderOutput();
+      });
+    });
+
+    ["inBackground", "inSubject", "selPreset", "inLighting", "inHeadlineAr", "chkLighting", "chkChar", "chkAlpha", "chkSafeZone"]
+      .forEach((id) => document.getElementById(id).addEventListener("input", renderOutput));
+
+    document.getElementById("clearBoxesBtn").addEventListener("click", () => {
+      objects = JSON.parse(JSON.stringify(DEFAULT_OBJECTS));
+      selectedObjId = objects[0].id;
+      renderOutput();
+    });
+
+    document.getElementById("copyOutputBtn").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(document.getElementById("compiledOutput").textContent); } catch (_) {}
+      const btn = document.getElementById("copyOutputBtn");
+      btn.textContent = lang === "ar" ? "تم النسخ ✓" : "Copied ✓";
+      setTimeout(() => { btn.textContent = lang === "ar" ? "نسخ الأوامر المجمّعة" : "Copy Compiled Prompt"; }, 1400);
+    });
+
+    document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+      const payload = buildScenePayload();
+      delete payload.compiled;
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "nano_banana_scene.json";
+      a.click();
+    });
+
+    document.getElementById("langBtn").addEventListener("click", () => {
+      lang = lang === "en" ? "ar" : "en";
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.getElementById("langBtn").textContent = lang === "ar" ? "English" : "العربية";
+      document.getElementById("hTitle").textContent = lang === "ar"
+        ? "استوديو أوامر نانو بنانا — مُجمّع المشاهد المكانية متعدد الأدوار"
+        : "Nano Banana Prompt Studio — Spatial Multi-Turn Compiler";
+      document.getElementById("hSub").textContent = lang === "ar"
+        ? "تعديل مكاني على مستوى العناصر · فصل الطبقات · تفريغ RGBA أصلي · قوالب تحريرية عربية وإنجليزية"
+        : "Object-Level Bounding-Box Editing · Layer Decomposition · Native Alpha RGBA Cutouts · Bilingual AR/EN Presets";
+      document.getElementById("copyOutputBtn").textContent = lang === "ar" ? "نسخ الأوامر المجمّعة" : "Copy Compiled Prompt";
+      document.getElementById("downloadJsonBtn").textContent = lang === "ar" ? "تصدير مشهد JSON" : "Export Scene JSON";
+    });
+
+    renderOutput();
+  </script>
+</body>
+</html>

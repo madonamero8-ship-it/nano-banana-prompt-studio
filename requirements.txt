@@ -1,0 +1,3 @@
+# Optional: live Gemini image generation execution (prompt_compiler.py runs with Python stdlib)
+google-genai>=1.0.0
+Pillow>=10.0.0
