@@ -1,5 +1,8 @@
 # Nano Banana Prompt Studio 🍌🎨
 
+
+> 🎬 **Official Hands-On Video Walkthrough (Dec 11, 2026 — 5:41 HD):** [**تجربة نانو بانانا 3 (Nano Banana 3) عملياً: تعديل إعلانات 8K وفصل العناصر في ثواني بدون فوتوشوب!**](https://youtu.be/lpwB0XW1vsA)  
+> 📖 **Full Arabic Step-by-Step Visual Guide:** [`tantajobs.com/learn/nano-banana-3-arabic-guide`](https://tantajobs.com/learn/nano-banana-3-arabic-guide) · 📄 **Learn AI Academy 6 Practical Tracks (PDF):** [`Learn-AI-Academy-Tracks-Guide.pdf`](https://tantajobs.com/Learn-AI-Academy-Tracks-Guide.pdf) · 💬 **1-on-1 Live Coaching (Egypt & GCC):** [`+20 109 803 0332`](https://wa.me/201098030332)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](src/prompt_compiler.py)
 [![Spatial BBox](https://img.shields.io/badge/Spatial-0..1000%20Bounding%20Boxes-eab308.svg)](src/prompt_compiler.py)
